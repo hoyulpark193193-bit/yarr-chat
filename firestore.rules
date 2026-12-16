@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 친구들과 사용하는 기본 예제용 규칙입니다.
+    // 실제 서비스에서 비밀번호 방을 안전하게 보호하려면 서버 측 검증과 멤버십 규칙이 필요합니다.
+    match /rooms/{roomId} {
+      allow read, create: if request.auth != null;
+      allow update, delete: if false;
+      match /messages/{messageId} {
+        allow read, create: if request.auth != null;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
