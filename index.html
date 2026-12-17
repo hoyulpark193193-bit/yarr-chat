@@ -4,129 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <title>YARR — 실시간 채팅</title>
+  <meta name="description" content="친구들과 대화하는 HOYULCRAZY 채팅방">
+  <title>HOYULCRAZY — 실시간 채팅</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc5;--accent:#6d8cff;--accent2:#8d6dff;--good:#40d6a0}
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc5;--accent:#6d8cff;--good:#40d6a0;--warn:#ffd79c}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182847 0,#0b1220 48%);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--text);min-height:100vh}
-    button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line)}.danger{background:#a63e56}
-    .wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:#91a6ff}.status{color:var(--good);font-size:13px}
-    .layout{display:grid;grid-template-columns:300px 1fr;gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
+    button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line)}
+    .wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:#91a6ff}.status{color:var(--good);font-size:13px;text-align:right}
+    .layout{display:grid;grid-template-columns:310px 1fr;gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
     h2{font-size:17px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0c1728;color:var(--text);outline:none}input:focus{border-color:var(--accent)}
     .row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}.roomlist{display:grid;gap:8px;margin-top:13px}.room{width:100%;text-align:left;background:#17243a;border:1px solid var(--line);padding:12px;border-radius:12px}.room small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
-    .chat{display:flex;flex-direction:column;min-height:650px}.chathead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 2px}.msg{max-width:82%;background:#1a2941;border:1px solid #2a3a56;padding:10px 13px;border-radius:14px;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#293b70;border-color:#435a9b}.meta{font-size:11px;color:#b4c4df;margin-bottom:5px}.body{white-space:pre-wrap}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer input{flex:1}.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#3a2c1b;color:#ffd79c;font-size:12px;line-height:1.5;margin-top:12px}
-    @media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.chat{min-height:55vh}.top{margin-bottom:14px}.panel{padding:15px}}
+    .chat{display:flex;flex-direction:column;min-height:650px}.chathead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;gap:10px}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 2px;min-height:340px}.msg{max-width:82%;background:#1a2941;border:1px solid #2a3a56;padding:10px 13px;border-radius:14px;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#293b70;border-color:#435a9b}.meta{font-size:11px;color:#b4c4df;margin-bottom:5px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer input{flex:1}.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#3a2c1b;color:var(--warn);font-size:12px;line-height:1.5;margin-top:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.section-title button{padding:7px 10px;font-size:12px}.status-error{color:#ff9aa9}
+    @media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.chat{min-height:55vh}.top{margin-bottom:14px}.panel{padding:15px}.status{max-width:145px}.msg{max-width:92%}}
   </style>
+  <script src="https://js.pusher.com/8.6.0/pusher.min.js" defer></script>
+  <script src="/app.js" defer></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><div class="brand">YARR<span>.</span></div><div class="status" id="connection">● 연결 준비 중</div></header>
+  <header class="top"><div class="brand">HOYULCRAZY<span>.</span></div><div class="status" id="connection">● 서버 연결 중...</div></header>
   <main class="layout">
     <aside class="panel">
       <h2>내 프로필</h2>
       <label for="nickname">닉네임</label><input id="nickname" maxlength="20" placeholder="닉네임 입력">
       <div style="height:20px"></div><h2>채팅방 만들기</h2>
-      <label for="newRoom">방 이름</label><input id="newRoom" maxlength="30" placeholder="예: 우리 반">
-      <label for="newPass">비밀번호 <span style="color:#71839f">(공개방은 비워두기)</span></label><input id="newPass" maxlength="40" type="password" placeholder="비워두면 공개방">
+      <label for="newRoom">방 이름</label><input id="newRoom" maxlength="30" placeholder="예: 우리 반 친구들">
+      <label for="newPass">비밀번호 <span style="color:#71839f">(공개방은 비워두기)</span></label><input id="newPass" maxlength="50" type="password" placeholder="비워두면 공개방">
       <button id="createBtn" style="width:100%;margin-top:12px">＋ 방 만들기</button>
-      <div class="notice">비밀번호 방은 현재 친구끼리 사용하는 간단한 입장 확인 기능입니다. 민감한 정보나 개인정보는 채팅에 올리지 마세요.</div>
-      <div style="height:22px"></div><h2>채팅방 목록</h2>
-      <div id="roomList" class="roomlist"><div class="hint">Firebase 설정 후 방 목록이 표시됩니다.</div></div>
-      <div class="hint">방을 누르면 입장할 수 있어요. 🔒 표시는 비밀번호 방입니다.</div>
+      <div class="notice">공개방은 누구나 들어올 수 있어요. 비밀번호 방은 친구에게만 비밀번호를 알려 주세요. 이름, 학교, 전화번호, 집 주소 같은 개인정보는 채팅에 올리지 마세요.</div>
+      <div style="height:22px"></div>
+      <div class="section-title"><h2 style="margin:0">채팅방 목록</h2><button id="refreshBtn" class="secondary">새로고침</button></div>
+      <div id="roomList" class="roomlist"><div class="hint">채팅방을 불러오는 중...</div></div>
+      <div class="hint">🌐 공개방 · 🔒 비밀번호 방</div>
     </aside>
     <section class="panel chat">
       <div class="chathead"><div><strong id="roomTitle">채팅방을 선택하세요</strong><br><small id="roomSub">왼쪽에서 방을 만들거나 선택하세요.</small></div><button id="leaveBtn" class="secondary hidden">나가기</button></div>
-      <div id="messages" class="messages"><div class="empty">💬<br><br>YARR에서 친구들과 대화해 보세요!</div></div>
+      <div id="messages" class="messages"><div class="empty">💬<br><br>HOYULCRAZY에서 친구들과 대화해 보세요!</div></div>
       <form id="sendForm" class="composer"><input id="messageInput" maxlength="1000" autocomplete="off" placeholder="메시지를 입력하세요..." disabled><button id="sendBtn" disabled>전송</button></form>
     </section>
   </main>
-  <p class="hint" style="text-align:center">YARR Chat · 친구들과 즐겁고 안전하게 대화하세요.</p>
+  <p class="hint" style="text-align:center">HOYULCRAZY Chat · 공개 웹사이트에서는 개인정보를 공유하지 마세요.</p>
 </div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-  import { getFirestore, collection, addDoc, getDocs, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-  import { firebaseConfig } from "./firebase-config.js";
-
-  const $ = id => document.getElementById(id);
-  const configReady = firebaseConfig && firebaseConfig.apiKey && !String(firebaseConfig.apiKey).includes("여기에");
-  let db, auth, user, activeRoom=null, stopMessages=null, roomCache=[];
-  const nick = () => ($("nickname").value.trim() || "익명").slice(0,20);
-  const setStatus = s => $("connection").textContent = s;
-
-  if (!configReady) {
-    setStatus("● Firebase 설정 필요");
-    $("roomList").innerHTML = '<div class="hint">firebase-config.js에 Firebase 설정을 입력하면 채팅이 시작됩니다.</div>';
-  } else {
-    try {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app); db = getFirestore(app);
-      await signInAnonymously(auth);
-      onAuthStateChanged(auth, u => { user=u; if(u){setStatus("● 온라인"); loadRooms();} });
-    } catch(e) { setStatus("● 연결 오류"); alert("Firebase 연결 실패: "+e.message); }
-  }
-
-  async function loadRooms(){
-    const snap = await getDocs(collection(db,"rooms"));
-    roomCache = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-    renderRooms();
-  }
-  function renderRooms(){
-    $("roomList").innerHTML="";
-    if(!roomCache.length){$("roomList").innerHTML='<div class="hint">아직 방이 없어요. 첫 채팅방을 만들어 보세요!</div>';return;}
-    roomCache.forEach(r=>{
-      const b=document.createElement("button");b.className="room secondary";
-      const title=document.createElement("span");title.textContent=(r.private?"🔒 ":"🌐 ")+r.name;
-      const sub=document.createElement("small");sub.textContent=r.private?"비밀번호 필요":"공개 채팅방";
-      b.append(title,sub);b.onclick=()=>joinRoom(r);$("roomList").append(b);
-    });
-  }
-  async function joinRoom(r){
-    if(r.private){
-      const p=prompt("채팅방 비밀번호를 입력하세요.");
-      if(p===null)return;
-      if(await hash(p)!==r.passwordHash){alert("비밀번호가 맞지 않습니다.");return;}
-    }
-    activeRoom=r;
-    $("roomTitle").textContent=r.name;$("roomSub").textContent=r.private?"🔒 비밀번호 채팅방":"🌐 공개 채팅방";
-    $("messageInput").disabled=false;$("sendBtn").disabled=false;$("leaveBtn").classList.remove("hidden");
-    if(stopMessages)stopMessages();
-    $("messages").innerHTML="";
-    const q=query(collection(db,"rooms",r.id,"messages"),orderBy("createdAt","asc"),limit(200));
-    stopMessages=onSnapshot(q,snap=>{
-      $("messages").innerHTML="";
-      if(snap.empty){$("messages").innerHTML='<div class="empty">첫 메시지를 보내 보세요!</div>';return;}
-      snap.forEach(d=>{
-        const m=d.data(), el=document.createElement("div");el.className="msg"+(m.uid===user.uid?" mine":"");
-        const meta=document.createElement("div");meta.className="meta";meta.textContent=(m.nickname||"익명")+" · "+formatTime(m.createdAt);
-        const body=document.createElement("div");body.className="body";body.textContent=m.text||"";
-        el.append(meta,body);$("messages").append(el);
-      });
-      $("messages").scrollTop=$("messages").scrollHeight;
-    });
-  }
-  function formatTime(ts){if(!ts?.toDate)return "방금";return ts.toDate().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});}
-  async function hash(s){const bytes=new TextEncoder().encode(s);const digest=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-  $("createBtn").onclick=async()=>{
-    if(!db){alert("먼저 Firebase 설정을 완료해 주세요.");return;}
-    const name=$("newRoom").value.trim(), pass=$("newPass").value;
-    if(!name){alert("방 이름을 입력하세요.");return;}
-    if(pass && pass.length<4){alert("비밀번호는 4글자 이상으로 설정해 주세요.");return;}
-    try{
-      const ref=doc(collection(db,"rooms"));
-      await setDoc(ref,{name,private:!!pass,passwordHash:pass?await hash(pass):"",createdAt:serverTimestamp()});
-      $("newRoom").value="";$("newPass").value="";await loadRooms();
-      const room=roomCache.find(x=>x.id===ref.id);if(room)joinRoom(room);
-    }catch(e){alert("방 만들기 실패: "+e.message);}
-  };
-  $("sendForm").onsubmit=async e=>{
-    e.preventDefault();const text=$("messageInput").value.trim();
-    if(!text||!activeRoom||!user)return;
-    $("messageInput").value="";
-    try{await addDoc(collection(db,"rooms",activeRoom.id,"messages"),{text,nickname:nick(),uid:user.uid,createdAt:serverTimestamp()});}
-    catch(err){alert("메시지 전송 실패: "+err.message);}
-  };
-  $("leaveBtn").onclick=()=>{if(stopMessages)stopMessages();stopMessages=null;activeRoom=null;$("roomTitle").textContent="채팅방을 선택하세요";$("roomSub").textContent="왼쪽에서 방을 만들거나 선택하세요.";$("messages").innerHTML='<div class="empty">채팅방에서 나왔습니다.</div>';$("messageInput").disabled=true;$("sendBtn").disabled=true;$("leaveBtn").classList.add("hidden");};
-</script>
 </body>
 </html>

@@ -1,35 +1,42 @@
-# YARR Chat
+# HOYULCRAZY Chat
 
-친구들과 사용하는 간단한 실시간 웹 채팅 예제입니다.
+Netlify + Pusher Channels + Netlify Blobs로 동작하는 가벼운 실시간 채팅 사이트입니다.
 
-## 포함 기능
-- 닉네임 설정
+## 제공 기능
+- 닉네임 입력
 - 공개 채팅방 만들기
-- 비밀번호 입력형 채팅방 만들기
-- 실시간 메시지 업데이트
-- 모바일 화면 대응
+- 비밀번호 채팅방 만들기
+- Pusher private channel을 이용한 방별 실시간 메시지
+- Netlify Blobs에 최근 메시지 최대 200개 저장
+- 비밀번호는 8글자 이상이며 서버에서 salt + scrypt 해시로 확인
+- 채팅방 메시지/기록 요청은 서버에서 입장 티켓을 검증
 
-## 중요한 안내
-현재 비밀번호 방은 **간단한 입장 확인용**입니다. 이 버전은 방 목록에서 비밀번호 해시를 읽을 수 있으므로, 진짜 비공개/보안 채팅으로 사용하면 안 됩니다. 주소가 알려진 친구끼리 테스트하는 용도이며 개인정보, 비밀번호, 전화번호, 학교/집 주소 등 민감한 정보는 올리지 마세요.
-실제 비공개 서비스로 공개하려면 비밀번호 확인을 Cloud Functions 같은 서버에서 처리하고, Firestore 보안 규칙으로 방 멤버만 메시지를 읽도록 추가 개발해야 합니다.
+## Netlify 환경변수
+Netlify Project configuration > Environment variables에 아래 변수가 있어야 합니다.
 
-## 1. Firebase 설정
-1. https://console.firebase.google.com/ 에서 프로젝트를 만듭니다.
-2. 프로젝트 설정 > 내 앱 > 웹 앱을 추가합니다.
-3. 표시되는 Firebase 설정값을 `firebase-config.js`에 입력합니다.
-4. Authentication > Sign-in method에서 **Anonymous(익명)** 로그인을 켭니다.
-5. Firestore Database를 만들고 `firestore.rules` 내용을 규칙 탭에 게시합니다.
+| 이름 | 값 | Secret |
+|---|---|---|
+| `PUSHER_APP_ID` | Pusher 대시보드의 App ID | 선택 사항(서버만 사용) |
+| `PUSHER_KEY` | Pusher 대시보드의 Key | 아니요(브라우저 연결에 공개되는 값) |
+| `PUSHER_SECRET` | Pusher 대시보드의 Secret | 반드시 예 |
+| `PUSHER_CLUSTER` | 예: `ap3` | 아니요 |
 
-## 2. Netlify 배포
-1. https://app.netlify.com/ 에 로그인합니다.
-2. 이 폴더의 파일을 Netlify에 배포합니다(Deploy manually의 폴더 업로드 또는 GitHub 연결).
-3. Netlify 사이트 설정에서 사이트 이름 변경을 시도해 `yarr`로 지정합니다.
-4. `yarr.netlify.app`이 사용 가능할 때만 그 주소를 쓸 수 있습니다. 이미 다른 사람이 사용 중이면 다른 이름을 골라야 합니다.
+네 변수 설정은 이 이름들과 일치해야 합니다. 값은 저장소 코드에 넣지 마세요.
 
-## 3. 테스트
-사이트를 열고 닉네임을 입력한 뒤 공개방 또는 비밀번호 방을 만듭니다. 친구에게 사이트 주소를 공유하면 같은 방에 들어와 대화할 수 있습니다.
+## 배포
+1. 이 프로젝트의 파일들을 GitHub 저장소 루트에 업로드합니다.
+2. Netlify 사이트가 그 GitHub 저장소와 연결되어 있는지 확인합니다.
+3. Netlify가 저장소의 `netlify.toml`을 읽도록 새 배포를 실행합니다.
+4. Netlify Deploy log에서 Functions가 성공적으로 번들링되었는지 확인합니다.
+5. 배포가 끝나면 사이트를 새로고침해서 방 생성, 방 입장, 메시지 전송을 테스트합니다.
 
-## 참고
-- Firebase 무료 사용량에는 제한이 있습니다.
-- 공개 웹사이트이므로 모르는 사람에게 링크가 퍼질 수 있습니다.
-- 메시지 삭제, 신고, 차단, 관리자 기능은 아직 없습니다.
+주의: Netlify Functions가 포함되어 있어 정적 HTML만 드래그 앤 드롭하는 방식으로는 이 프로젝트를 완전히 배포할 수 없습니다. Git 연결 또는 Netlify CLI 배포가 필요합니다.
+
+## 동작 구조
+- Pusher는 실시간 이벤트 전송을 맡습니다.
+- Netlify Functions는 Pusher Secret을 서버에서 사용하고, 방 입장/채널 인증/메시지 전송을 확인합니다.
+- Netlify Blobs는 방 정보와 최근 메시지 기록을 저장합니다.
+- Pusher Secret은 브라우저로 전송하지 않습니다.
+
+## 사용 시 주의
+이 사이트에는 계정 로그인, 신고/차단, 운영자 관리 기능이 없습니다. 비밀번호 방은 입장 확인을 제공하지만, 친구에게만 비밀번호를 알려 주세요. 공개 채팅 주소를 널리 퍼뜨리지 말고, 개인정보나 민감한 내용을 채팅에 쓰지 마세요. 메시지는 방별 최근 200개까지만 보관하도록 설정되어 있습니다.

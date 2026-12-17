@@ -1,0 +1,16 @@
+{
+  "name": "hoyulcrazy-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('HOYULCRAZY build ready')\""
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "pusher": "^5.3.4"
+  }
+}
