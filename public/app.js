@@ -1,33 +1,207 @@
 (() => {
+  "use strict";
+
   const $ = (id) => document.getElementById(id);
   const API = "/.netlify/functions/chat";
+
   let pusher = null;
   let activeRoom = null;
   let activeTicket = null;
   let activeChannel = null;
   let currentMessages = new Map();
   let myUserId = null;
+  let currentUser = null;
 
   function setStatus(message, isError = false) {
     const el = $("connection");
+    if (!el) return;
     el.textContent = `● ${message}`;
     el.classList.toggle("status-error", isError);
   }
 
   async function api(action, payload) {
     const options = payload === undefined
-      ? { method: "GET" }
-      : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) };
+      ? { method: "GET", credentials: "same-origin" }
+      : {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        };
+
     const response = await fetch(`${API}?action=${encodeURIComponent(action)}`, options);
     let data;
-    try { data = await response.json(); }
-    catch { throw new Error("서버 응답을 읽지 못했습니다."); }
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("서버 응답을 읽지 못했습니다.");
+    }
     if (!response.ok) throw new Error(data.error || `요청 실패 (${response.status})`);
     return data;
   }
 
-  function nickname() {
-    return ($("nickname").value.trim() || "익명").slice(0, 20);
+  function showAccountStatus(message, isError = false) {
+    const el = $("accountStatus");
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = isError ? "#ff9aa9" : "";
+  }
+
+  function setAccount(user) {
+    currentUser = user || null;
+    if (currentUser) {
+      showAccountStatus(`로그인됨: ${currentUser.username}`);
+      if ($("accountId")) $("accountId").value = currentUser.username;
+      if ($("accountPw")) $("accountPw").value = "";
+    } else {
+      showAccountStatus("로그인이 필요합니다.");
+    }
+  }
+
+  async function refreshMe() {
+    try {
+      const result = await api("me");
+      setAccount(result.user);
+    } catch (error) {
+      showAccountStatus(`계정 상태 확인 실패: ${error.message}`, true);
+    }
+  }
+
+  async function signup() {
+    const username = $("accountId")?.value.trim() || "";
+    const password = $("accountPw")?.value || "";
+    if (!/^[a-zA-Z0-9_-]{3,20}$/.test(username)) {
+      showAccountStatus("아이디는 영문·숫자·_·-로 3~20자 입력해 주세요.", true);
+      return;
+    }
+    if (password.length < 10) {
+      showAccountStatus("비밀번호는 10자 이상 입력해 주세요.", true);
+      return;
+    }
+    try {
+      const result = await api("signup", { username, password });
+      setAccount(result.user);
+      alert("회원가입이 완료됐어요!");
+    } catch (error) {
+      showAccountStatus(error.message, true);
+    }
+  }
+
+  async function login() {
+    const username = $("accountId")?.value.trim() || "";
+    const password = $("accountPw")?.value || "";
+    if (!username || !password) {
+      showAccountStatus("아이디와 비밀번호를 입력해 주세요.", true);
+      return;
+    }
+    try {
+      const result = await api("login", { username, password });
+      setAccount(result.user);
+      alert("로그인됐어요!");
+    } catch (error) {
+      showAccountStatus(error.message, true);
+    }
+  }
+
+  async function logout() {
+    try {
+      await api("logout", {});
+      setAccount(null);
+      alert("로그아웃됐어요.");
+    } catch (error) {
+      showAccountStatus(error.message, true);
+    }
+  }
+
+  async function adminLogin() {
+    const password = prompt("관리자 비밀번호를 입력하세요.");
+    if (password === null) return;
+    if (!password) {
+      alert("관리자 비밀번호를 입력해 주세요.");
+      return;
+    }
+    try {
+      await api("admin-login", { password });
+      await refreshAdmin();
+      alert("관리자 로그인 성공!");
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  function makeAdminButton(label, className, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.className = className || "secondary";
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  async function refreshAdmin() {
+    const panel = $("adminPanel");
+    const content = $("adminContent");
+    if (!panel || !content) return;
+    try {
+      const data = await api("admin-data");
+      panel.classList.remove("hidden");
+      content.replaceChildren();
+
+      const usersTitle = document.createElement("strong");
+      usersTitle.textContent = `회원 (${data.users.length})`;
+      content.append(usersTitle);
+
+      if (!data.users.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "등록된 회원이 없습니다.";
+        content.append(empty);
+      }
+
+      for (const user of data.users) {
+        const row = document.createElement("div");
+        row.className = "adminrow";
+        const label = document.createElement("span");
+        label.textContent = `${user.username}${user.suspended ? " (정지됨)" : ""}`;
+        const button = makeAdminButton(user.suspended ? "정지 해제" : "정지", "secondary", async () => {
+          try {
+            await api("admin-user", { userId: user.id, suspended: !user.suspended });
+            await refreshAdmin();
+          } catch (error) {
+            alert(error.message);
+          }
+        });
+        row.append(label, button);
+        content.append(row);
+      }
+
+      const roomsTitle = document.createElement("p");
+      roomsTitle.textContent = `채팅방 (${data.rooms.length})`;
+      roomsTitle.style.fontWeight = "700";
+      roomsTitle.style.marginTop = "16px";
+      content.append(roomsTitle);
+
+      for (const room of data.rooms) {
+        const row = document.createElement("div");
+        row.className = "adminrow";
+        const label = document.createElement("span");
+        label.textContent = room.name;
+        const button = makeAdminButton("삭제", "secondary", async () => {
+          if (!confirm(`'${room.name}' 채팅방을 삭제할까요?`)) return;
+          try {
+            await api("admin-delete-room", { roomId: room.id });
+            await loadRooms();
+            await refreshAdmin();
+          } catch (error) {
+            alert(error.message);
+          }
+        });
+        row.append(label, button);
+        content.append(row);
+      }
+    } catch (error) {
+      panel.classList.remove("hidden");
+      content.textContent = error.message;
+    }
   }
 
   function showEmpty(message) {
@@ -109,7 +283,8 @@
       if (password === null) return;
     }
     try {
-      const result = await api("join", { roomId: room.id, password, nickname: nickname() });
+      const nickname = ($("nickname")?.value.trim() || "익명").slice(0, 20);
+      const result = await api("join", { roomId: room.id, password, nickname });
       if (activeChannel) pusher.unsubscribe(activeChannel.name);
       activeRoom = result.room;
       activeTicket = result.ticket;
@@ -122,7 +297,6 @@
       $("leaveBtn").classList.remove("hidden");
       showEmpty("채팅방에 연결하는 중...");
       setStatus("채팅방 연결 중...");
-
       activeChannel = pusher.subscribe(`private-room-${room.id}`);
       activeChannel.bind("new-message", addMessage);
       activeChannel.bind("pusher:subscription_succeeded", async () => {
@@ -192,10 +366,16 @@
   }
 
   async function start() {
+    $("signupBtn")?.addEventListener("click", signup);
+    $("loginBtn")?.addEventListener("click", login);
+    $("logoutBtn")?.addEventListener("click", logout);
+    $("adminLoginBtn")?.addEventListener("click", adminLogin);
     $("createBtn").addEventListener("click", createRoom);
     $("refreshBtn").addEventListener("click", loadRooms);
     $("leaveBtn").addEventListener("click", leaveRoom);
     $("sendForm").addEventListener("submit", sendMessage);
+
+    await refreshMe();
 
     try {
       const config = await api("config");
@@ -206,8 +386,8 @@
         channelAuthorization: {
           endpoint: `${API}?action=auth`,
           transport: "ajax",
-          paramsProvider: () => ({ ticket: activeTicket || "" }),
-        },
+          paramsProvider: () => ({ ticket: activeTicket || "" })
+        }
       });
       pusher.connection.bind("state_change", (states) => {
         if (states.current === "connected") setStatus("온라인");
