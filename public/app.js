@@ -18,12 +18,36 @@
     const options = payload === undefined
       ? { method: "GET" }
       : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) };
-    const response = await fetch(`${API}?action=${encodeURIComponent(action)}`, options);
+    const response = await fetch(`${API}?action=${encodeURIComponent(action)}`, {...options, credentials:'same-origin'});
     let data;
     try { data = await response.json(); }
     catch { throw new Error("서버 응답을 읽지 못했습니다."); }
     if (!response.ok) throw new Error(data.error || `요청 실패 (${response.status})`);
     return data;
+  }
+
+  async function accountAction(action) {
+    try {
+      const username=$('accountId').value.trim(), password=$('accountPw').value;
+      await api(action,{username,password}); $('accountPw').value='';
+      await refreshAccount(); alert(action==='signup'?'회원가입 및 로그인 완료!':'로그인 완료!');
+    } catch(e){ alert(e.message); }
+  }
+  async function refreshAccount(){
+    try { const data=await api('me'); $('accountStatus').textContent=data.user?`로그인됨: ${data.user.username}`:'로그인이 필요합니다.'; }
+    catch(e){ $('accountStatus').textContent=e.message; }
+  }
+  async function adminLogin(){
+    const password=prompt('관리자 비밀번호를 입력하세요.'); if(password===null)return;
+    try{ await api('admin-login',{password}); await loadAdmin(); alert('관리자 로그인 완료!'); }
+    catch(e){alert(e.message);}
+  }
+  async function loadAdmin(){
+    const data=await api('admin-data'); $('adminPanel').classList.remove('hidden'); const box=$('adminContent'); box.replaceChildren();
+    const heading=document.createElement('h3'); heading.textContent='회원 관리'; box.append(heading);
+    for(const u of data.users){ const row=document.createElement('div'); row.className='adminrow'; const label=document.createElement('span'); label.textContent=`${u.username} · ${u.suspended?'정지됨':'정상'}`; const b=document.createElement('button'); b.textContent=u.suspended?'정지 해제':'정지'; b.addEventListener('click',async()=>{await api('admin-user',{userId:u.id,suspended:!u.suspended});await loadAdmin();}); row.append(label,b);box.append(row); }
+    const rh=document.createElement('h3');rh.textContent='채팅방 관리';box.append(rh);
+    for(const r of data.rooms){const row=document.createElement('div');row.className='adminrow';const label=document.createElement('span');label.textContent=r.name;const b=document.createElement('button');b.textContent='삭제';b.addEventListener('click',async()=>{if(confirm(`'${r.name}' 방과 저장 메시지를 삭제할까요?`)){await api('admin-delete-room',{roomId:r.id});await loadAdmin();await loadRooms();}});row.append(label,b);box.append(row);}
   }
 
   function nickname() {
@@ -193,6 +217,11 @@
 
   async function start() {
     $("createBtn").addEventListener("click", createRoom);
+    $("signupBtn").addEventListener("click",()=>accountAction("signup"));
+    $("loginBtn").addEventListener("click",()=>accountAction("login"));
+    $("logoutBtn").addEventListener("click",async()=>{try{await api("logout",{});await refreshAccount();}catch(e){alert(e.message);}});
+    $("adminLoginBtn").addEventListener("click",adminLogin);
+    refreshAccount();
     $("refreshBtn").addEventListener("click", loadRooms);
     $("leaveBtn").addEventListener("click", leaveRoom);
     $("sendForm").addEventListener("submit", sendMessage);
