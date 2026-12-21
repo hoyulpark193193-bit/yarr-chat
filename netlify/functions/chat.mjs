@@ -225,6 +225,79 @@ export default async (req) => {
       await store.delete(`room-${roomId}`); const {blobs=[]}=await store.list({prefix:`msg-${roomId}-`}); await Promise.all(blobs.map(b=>store.delete(b.key))); return json({ok:true});
     }
 
+
+    if (["profile", "profile-save", "friends", "friend-request", "friend-answer", "friend-remove", "typing"].includes(action) && req.method === "POST") {
+      const auth = await requireUser(store, req);
+      if (!auth) return json({error:"먼저 로그인해 주세요."},401);
+      const me = auth.user, body = await readJson(req);
+      const view = u => ({id:u.id, username:u.username, bio:u.bio || "", color:u.color || "#293b70"});
+      const findUser = async name => {
+        const ref = await store.get(`user-name-${String(name || "").trim().toLowerCase()}`,{type:"json"});
+        const u = ref ? await store.get(`user-${ref.id}`,{type:"json"}) : null;
+        return u && !u.suspended ? u : null;
+      };
+      if (action === "profile-save") {
+        me.bio = cleanText(body.bio,120);
+        me.color = /^#[0-9a-f]{6}$/i.test(body.color || "") ? body.color : "#293b70";
+        await store.setJSON(`user-${me.id}`,me);
+        return json({profile:view(me)});
+      }
+      if (action === "profile") {
+        const u = await findUser(body.username);
+        return u ? json({profile:view(u)}) : json({error:"회원을 찾을 수 없습니다."},404);
+      }
+      if (action === "typing") {
+        const roomId = String(body.roomId || "");
+        const access = await requireRoomTicket(store,roomId,body.ticket);
+        if (!access || access.payload.userId !== me.id) return json({error:"방 권한이 없습니다."},403);
+        await getPusher().trigger(`private-room-${roomId}`,"typing",{userId:me.id,username:me.username,typing:!!body.typing});
+        return json({ok:true});
+      }
+      if (action === "friends") {
+        const rows = await listAll(store,"friend-");
+        const items = [];
+        for (const r of rows) {
+          if (r.from !== me.id && r.to !== me.id) continue;
+          const other = await store.get(`user-${r.from === me.id ? r.to : r.from}`,{type:"json"});
+          if (other && !other.suspended) items.push({key:r.key, state:r.state, incoming:r.to===me.id, profile:view(other)});
+        }
+        return json({items});
+      }
+      const other = await findUser(body.username);
+      if (!other || other.id === me.id) return json({error:"다른 회원의 아이디를 입력해 주세요."},400);
+      const key = `friend-${[me.id,other.id].sort().join("-")}`;
+      const old = await store.get(key,{type:"json"});
+      if (action === "friend-request") {
+        if (old) return json({error:"이미 요청했거나 친구입니다."},409);
+        const record = {key,from:me.id,to:other.id,state:"pending"};
+        const result = await store.setJSON(key,record,{onlyIfNew:true});
+        if (result && result.modified === false) return json({error:"이미 요청이 있습니다."},409);
+        return json({ok:true});
+      }
+      if (!old) return json({error:"요청을 찾을 수 없습니다."},404);
+      if (action === "friend-answer") {
+        if (old.to !== me.id || old.state !== "pending") return json({error:"처리할 요청이 없습니다."},403);
+        if (body.accept === true) { old.state="accepted"; await store.setJSON(key,old); }
+        else await store.delete(key);
+        return json({ok:true});
+      }
+      await store.delete(key);
+      return json({ok:true});
+    }
+
+    if (req.method === "POST" && action === "presence") {
+      const auth = await requireUser(store,req);
+      if (!auth) return json({error:"로그인이 필요합니다."},401);
+      const body = await readJson(req), roomId = String(body.roomId || "");
+      const access = await requireRoomTicket(store,roomId,body.ticket);
+      if (!access || access.payload.userId !== auth.user.id) return json({error:"방 권한이 없습니다."},403);
+      const key = `presence-${roomId}-${auth.user.id}`;
+      if (body.leave) await store.delete(key);
+      else await store.setJSON(key,{until:Date.now()+30000});
+      const entries = await listAll(store,`presence-${roomId}-`);
+      return json({count:entries.filter(x=>x.until>Date.now()).length});
+    }
+
     if (req.method === "GET" && action === "config") {
       const cfg = getConfig();
       return json({ key: cfg.key, cluster: cfg.cluster });
@@ -321,6 +394,7 @@ export default async (req) => {
         nickname: access.payload.username,
         userId: access.payload.userId,
         text,
+        color: /^#[0-9a-f]{6}$/i.test((await store.get(`user-${access.payload.userId}`,{type:"json"}))?.color || "") ? (await store.get(`user-${access.payload.userId}`,{type:"json"})).color : undefined,
         createdAt,
       };
       const key = `msg-${roomId}-${Date.now().toString().padStart(13, "0")}-${message.id}`;
