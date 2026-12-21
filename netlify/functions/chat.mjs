@@ -65,11 +65,11 @@ function signTicket(payloadText, secret) {
   return createHmac("sha256", secret).update(payloadText).digest("base64url");
 }
 
-function makeTicket({ roomId, nickname }, secret) {
+function makeTicket({ roomId, username, userId }, secret) {
   const payload = {
     roomId,
-    nickname,
-    userId: randomUUID(),
+    username,
+    userId,
     expiresAt: Date.now() + TOKEN_TTL_MS,
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -263,12 +263,13 @@ export default async (req) => {
       const body = await readJson(req);
       const roomId = String(body.roomId ?? "");
       const password = String(body.password ?? "");
-      const nickname = cleanText(body.nickname, 20) || "익명";
+      const auth = await requireUser(store, req);
+      if (!auth) return json({ error: "먼저 로그인해 주세요." }, 401);
       const room = await getRoom(store, roomId);
       if (!room) return json({ error: "채팅방을 찾을 수 없습니다." }, 404);
       if (!passwordMatches(password, room)) return json({ error: "비밀번호가 맞지 않습니다." }, 403);
       const cfg = getConfig();
-      const issued = makeTicket({ roomId, nickname }, cfg.secret);
+      const issued = makeTicket({ roomId, username: auth.user.username, userId: auth.user.id }, cfg.secret);
       return json({ ...issued, room: publicRoom(room) });
     }
 
@@ -308,6 +309,7 @@ export default async (req) => {
       const roomId = String(body.roomId ?? "");
       const access = await requireRoomTicket(store, roomId, body.ticket);
       if (!access) return json({ error: "채팅방 입장 권한이 만료되었습니다. 다시 입장해 주세요." }, 403);
+      if (!access.payload.username) return json({ error: "채팅방에 다시 입장해 주세요." }, 403);
       const text = cleanText(body.text, 1000);
       if (!text) return json({ error: "메시지를 입력해 주세요." }, 400);
 
@@ -315,7 +317,8 @@ export default async (req) => {
       const message = {
         id: randomUUID(),
         roomId,
-        nickname: access.payload.nickname || "익명",
+        username: access.payload.username,
+        nickname: access.payload.username,
         userId: access.payload.userId,
         text,
         createdAt,
