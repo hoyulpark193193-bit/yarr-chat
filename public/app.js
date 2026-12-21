@@ -231,7 +231,7 @@
       el.className = "msg" + (message.userId === myUserId ? " mine" : "");
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = `${message.nickname || "익명"} · ${formatTime(message.createdAt)}`;
+      meta.textContent = `${message.username || message.nickname || "익명"} · ${formatTime(message.createdAt)}`;
       const body = document.createElement("div");
       body.className = "body";
       body.textContent = message.text || "";
@@ -283,8 +283,8 @@
       if (password === null) return;
     }
     try {
-      const nickname = ($("nickname")?.value.trim() || "익명").slice(0, 20);
-      const result = await api("join", { roomId: room.id, password, nickname });
+      if (!currentUser) return alert("먼저 로그인해 주세요.");
+      const result = await api("join", { roomId: room.id, password });
       if (activeChannel) pusher.unsubscribe(activeChannel.name);
       activeRoom = result.room;
       activeTicket = result.ticket;
