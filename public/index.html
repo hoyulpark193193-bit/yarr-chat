@@ -28,9 +28,7 @@
   <section class="panel" style="margin-bottom:18px"><h2>계정</h2><div class="row"><input id="accountId" placeholder="아이디 (3~20자)"><input id="accountPw" type="password" placeholder="비밀번호 (10자 이상)"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="signupBtn">회원가입</button><button id="loginBtn" class="secondary">로그인</button><button id="logoutBtn" class="secondary">로그아웃</button><button id="adminLoginBtn" class="secondary">관리자 로그인</button></div><p class="hint" id="accountStatus">로그인이 필요합니다.</p><div id="adminPanel" class="hidden"><h2>관리자 대시보드</h2><div id="adminContent" class="hint">관리자 정보를 불러오는 중...</div></div></section>
   <main class="layout">
     <aside class="panel">
-      <h2>내 프로필</h2>
-      <label for="nickname">닉네임</label><input id="nickname" maxlength="20" placeholder="닉네임 입력">
-      <div style="height:20px"></div><h2>채팅방 만들기</h2>
+      <h2>채팅방 만들기</h2>
       <label for="newRoom">방 이름</label><input id="newRoom" maxlength="30" placeholder="예: 우리 반 친구들">
       <label for="newPass">비밀번호 <span style="color:#71839f">(공개방은 비워두기)</span></label><input id="newPass" maxlength="50" type="password" placeholder="비워두면 공개방">
       <button id="createBtn" style="width:100%;margin-top:12px">＋ 방 만들기</button>
