@@ -218,6 +218,33 @@
     return date.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   }
 
+  let presenceTimer = null;
+  async function presence(leave=false) {
+    if (!activeRoom || !activeTicket) return;
+    const roomId=activeRoom.id;
+    try {
+      const data=await api("presence",{roomId,ticket:activeTicket,leave});
+      if (!leave && activeRoom?.id===roomId) $("onlineCount").textContent=`접속 중 ${data.count}명`;
+    } catch(e) { /* 다음 주기에 재시도 */ }
+  }
+  const typingUsers = new Map();
+  let typingLast = 0, typingTimer = null;
+  function showTyping() {
+    const now = Date.now();
+    for (const [id,v] of typingUsers) if (v.until < now) typingUsers.delete(id);
+    const names = [...typingUsers.values()].map(v => v.name);
+    $("typingStatus").textContent = names.length === 1 ? `${names[0]}님이 입력 중...` : names.length > 1 ? `${names.length}명이 입력 중...` : "";
+  }
+  function typingEvent(v) {
+    if (v.userId === myUserId) return;
+    if (!v.typing) typingUsers.delete(v.userId);
+    else typingUsers.set(v.userId,{name:v.username,until:Date.now()+4500});
+    showTyping();
+  }
+  function sendTyping(typing) {
+    if (!activeRoom || !activeTicket) return;
+    api("typing",{roomId:activeRoom.id,ticket:activeTicket,typing}).catch(()=>{});
+  }
   function renderMessages() {
     const messages = [...currentMessages.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const box = $("messages");
@@ -235,6 +262,13 @@
       const body = document.createElement("div");
       body.className = "body";
       body.textContent = message.text || "";
+      const profile = document.createElement("button");
+      profile.type = "button";
+      profile.className = "userlink";
+      profile.textContent = message.username || message.nickname || "익명";
+      profile.addEventListener("click",()=>openProfile(profile.textContent));
+      meta.replaceChildren(profile,document.createTextNode(` · ${formatTime(message.createdAt)}`));
+      if (/^#[0-9a-f]{6}$/i.test(message.color || "")) el.style.backgroundColor = message.color;
       el.append(meta, body);
       box.append(el);
     }
@@ -285,6 +319,9 @@
     try {
       if (!currentUser) return alert("먼저 로그인해 주세요.");
       const result = await api("join", { roomId: room.id, password });
+      if (activeRoom) { presence(true); sendTyping(false); }
+      clearInterval(presenceTimer);
+      typingUsers.clear(); showTyping();
       if (activeChannel) pusher.unsubscribe(activeChannel.name);
       activeRoom = result.room;
       activeTicket = result.ticket;
@@ -299,7 +336,10 @@
       setStatus("채팅방 연결 중...");
       activeChannel = pusher.subscribe(`private-room-${room.id}`);
       activeChannel.bind("new-message", addMessage);
+      activeChannel.bind("typing", typingEvent);
       activeChannel.bind("pusher:subscription_succeeded", async () => {
+        clearInterval(presenceTimer);
+        presence(); presenceTimer=setInterval(()=>presence(),10000);
         try {
           const history = await api("history", { roomId: room.id, ticket: activeTicket });
           if (activeRoom?.id !== room.id) return;
@@ -341,6 +381,7 @@
     $("sendBtn").disabled = true;
     try {
       const result = await api("send", { roomId: activeRoom.id, ticket: activeTicket, text });
+      sendTyping(false);
       $("messageInput").value = "";
       addMessage(result.message);
     } catch (error) {
@@ -351,6 +392,10 @@
   }
 
   function leaveRoom() {
+    presence(true); clearInterval(presenceTimer); $("onlineCount").textContent="";
+    sendTyping(false);
+    typingUsers.clear();
+    showTyping();
     if (activeChannel) pusher.unsubscribe(activeChannel.name);
     activeChannel = null;
     activeRoom = null;
@@ -365,7 +410,65 @@
     setStatus("온라인");
   }
 
+  async function openProfile(username) {
+    if (!currentUser) return alert("먼저 로그인해 주세요.");
+    try {
+      const {profile} = await api("profile",{username});
+      $("profileName").textContent = profile.username;
+      $("profileBio").textContent = profile.bio || "자기소개가 없습니다.";
+      $("profileCard").style.backgroundColor = profile.color;
+      $("profileCard").classList.remove("hidden");
+      $("profileAdd").onclick = async () => {
+        try { await api("friend-request",{username:profile.username}); alert("친구 요청을 보냈어요."); }
+        catch(e){ alert(e.message); }
+      };
+      $("profileAdd").classList.toggle("hidden",profile.username === currentUser.username);
+    } catch(e){ alert(e.message); }
+  }
+  async function refreshFriends() {
+    if (!currentUser) return alert("먼저 로그인해 주세요.");
+    try {
+      const {items} = await api("friends",{});
+      const list = $("friendList"); list.replaceChildren();
+      if (!items.length) list.textContent = "친구나 요청이 없습니다.";
+      for (const item of items) {
+        const row = document.createElement("div"); row.className="adminrow";
+        const label = document.createElement("span");
+        label.textContent = item.profile.username + (item.state==="pending" ? (item.incoming?" · 받은 요청":" · 요청 보냄") : " · 친구");
+        row.append(label);
+        const add = (text,action,extra={}) => row.append(makeAdminButton(text,"secondary",async()=>{
+          try { await api(action,{username:item.profile.username,...extra}); await refreshFriends(); }
+          catch(e){alert(e.message);}
+        }));
+        if(item.state==="pending" && item.incoming){add("수락","friend-answer",{accept:true});add("거절","friend-answer",{accept:false});}
+        else add(item.state==="accepted"?"친구 삭제":"요청 취소","friend-remove");
+        list.append(row);
+      }
+    } catch(e){alert(e.message);}
+  }
   async function start() {
+    $("messageInput").addEventListener("input",()=>{
+      if (!activeRoom) return;
+      const now=Date.now();
+      if(now-typingLast>1500){sendTyping(!!$("messageInput").value.trim());typingLast=now;}
+      clearTimeout(typingTimer); typingTimer=setTimeout(()=>sendTyping(false),2200);
+    });
+    setInterval(showTyping,1000);
+    $("myProfile").onclick=async()=>{
+      if(!currentUser) return alert("먼저 로그인해 주세요.");
+      try {
+        const {profile}=await api("profile",{username:currentUser.username});
+        const bio=prompt("자기소개 (120자 이내)",profile.bio); if(bio===null)return;
+        const color=prompt("말풍선 색상 코드 (예: #293b70)",profile.color); if(color===null)return;
+        await api("profile-save",{bio,color}); alert("프로필 저장 완료");
+      } catch(e){alert(e.message);}
+    };
+    $("friendRefresh").onclick=refreshFriends;
+    $("friendRequest").onclick=async()=>{
+      try{await api("friend-request",{username:$("friendId").value.trim()});await refreshFriends();}
+      catch(e){alert(e.message);}
+    };
+    $("profileClose").onclick=()=>$("profileCard").classList.add("hidden");
     $("signupBtn")?.addEventListener("click", signup);
     $("loginBtn")?.addEventListener("click", login);
     $("logoutBtn")?.addEventListener("click", logout);
