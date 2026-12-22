@@ -7,8 +7,6 @@
   <meta name="description" content="친구들과 대화하는 HOYULCRAZY 채팅방">
   <title>HOYULCRAZY — 실시간 채팅</title>
   <style>
-    .adminrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)} .adminrow button{padding:6px 9px;font-size:12px}
-
     :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc5;--accent:#6d8cff;--good:#40d6a0;--warn:#ffd79c}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182847 0,#0b1220 48%);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--text);min-height:100vh}
     button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line)}
@@ -18,7 +16,6 @@
     .row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}.roomlist{display:grid;gap:8px;margin-top:13px}.room{width:100%;text-align:left;background:#17243a;border:1px solid var(--line);padding:12px;border-radius:12px}.room small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
     .chat{display:flex;flex-direction:column;min-height:650px}.chathead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;gap:10px}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 2px;min-height:340px}.msg{max-width:82%;background:#1a2941;border:1px solid #2a3a56;padding:10px 13px;border-radius:14px;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#293b70;border-color:#435a9b}.meta{font-size:11px;color:#b4c4df;margin-bottom:5px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer input{flex:1}.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#3a2c1b;color:var(--warn);font-size:12px;line-height:1.5;margin-top:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.section-title button{padding:7px 10px;font-size:12px}.status-error{color:#ff9aa9}
     @media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.chat{min-height:55vh}.top{margin-bottom:14px}.panel{padding:15px}.status{max-width:145px}.msg{max-width:92%}}
-  .userlink{background:none;padding:0;border:0;color:inherit;font-size:inherit;font-weight:inherit;text-decoration:underline}#typingStatus{min-height:20px;color:var(--muted);font-size:13px}#profileCard{padding:12px;border-radius:12px;margin-top:10px} 
   </style>
   <script src="https://js.pusher.com/8.6.0/pusher.min.js" defer></script>
   <script src="/app.js" defer></script>
@@ -26,15 +23,11 @@
 <body>
 <div class="wrap">
   <header class="top"><div class="brand">HOYULCRAZY<span>.</span></div><div class="status" id="connection">● 서버 연결 중...</div></header>
-  <section class="panel" style="margin-bottom:18px"><h2>계정</h2><div class="row"><input id="accountId" placeholder="아이디 (3~20자)"><input id="accountPw" type="password" placeholder="비밀번호 (10자 이상)"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="signupBtn">회원가입</button><button id="loginBtn" class="secondary">로그인</button><button id="logoutBtn" class="secondary">로그아웃</button><button id="adminLoginBtn" class="secondary">관리자 로그인</button></div><p class="hint" id="accountStatus">로그인이 필요합니다.</p><div id="adminPanel" class="hidden"><h2>관리자 대시보드</h2><div id="adminContent" class="hint">관리자 정보를 불러오는 중...</div></div></section>
-  <section class="panel" style="margin-bottom:18px"><h2>프로필 · 친구</h2>
-  <button id="myProfile">내 프로필 수정</button>
-  <div class="row" style="margin-top:12px"><input id="friendId" placeholder="친구 아이디"><button id="friendRequest">친구 요청</button><button id="friendRefresh" class="secondary">목록 확인</button></div>
-  <div id="friendList" class="hint"></div>
-  <div id="profileCard" class="hidden"><strong id="profileName"></strong><p id="profileBio"></p><button id="profileAdd">친구 요청</button> <button id="profileClose" class="secondary">닫기</button></div>
-  </section><main class="layout">
+  <main class="layout">
     <aside class="panel">
-      <h2>채팅방 만들기</h2>
+      <h2>내 프로필</h2>
+      <label for="nickname">닉네임</label><input id="nickname" maxlength="20" placeholder="닉네임 입력">
+      <div style="height:20px"></div><h2>채팅방 만들기</h2>
       <label for="newRoom">방 이름</label><input id="newRoom" maxlength="30" placeholder="예: 우리 반 친구들">
       <label for="newPass">비밀번호 <span style="color:#71839f">(공개방은 비워두기)</span></label><input id="newPass" maxlength="50" type="password" placeholder="비워두면 공개방">
       <button id="createBtn" style="width:100%;margin-top:12px">＋ 방 만들기</button>
@@ -47,7 +40,7 @@
     <section class="panel chat">
       <div class="chathead"><div><strong id="roomTitle">채팅방을 선택하세요</strong><br><small id="roomSub">왼쪽에서 방을 만들거나 선택하세요.</small></div><button id="leaveBtn" class="secondary hidden">나가기</button></div>
       <div id="messages" class="messages"><div class="empty">💬<br><br>HOYULCRAZY에서 친구들과 대화해 보세요!</div></div>
-      <div id="onlineCount" class="hint"></div><div id="typingStatus" aria-live="polite"></div><form id="sendForm" class="composer"><input id="messageInput" maxlength="1000" autocomplete="off" placeholder="메시지를 입력하세요..." disabled><button id="sendBtn" disabled>전송</button></form>
+      <form id="sendForm" class="composer"><input id="messageInput" maxlength="1000" autocomplete="off" placeholder="메시지를 입력하세요..." disabled><button id="sendBtn" disabled>전송</button></form>
     </section>
   </main>
   <p class="hint" style="text-align:center">HOYULCRAZY Chat · 공개 웹사이트에서는 개인정보를 공유하지 마세요.</p>
