@@ -7,15 +7,18 @@
   <meta name="description" content="친구들과 대화하는 HOYULCRAZY 채팅방">
   <title>HOYULCRAZY — 실시간 채팅</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc5;--accent:#6d8cff;--good:#40d6a0;--warn:#ffd79c}
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#19263c;--line:#293852;--text:#edf3ff;--muted:#9aabc5;--accent:#6d8cff;--good:#40d6a0;--warn:#ffd79c;--danger:#ff8799}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182847 0,#0b1220 48%);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--text);min-height:100vh}
-    button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line)}
-    .wrap{max-width:1100px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:#91a6ff}.status{color:var(--good);font-size:13px;text-align:right}
-    .layout{display:grid;grid-template-columns:310px 1fr;gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
-    h2{font-size:17px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0c1728;color:var(--text);outline:none}input:focus{border-color:var(--accent)}
-    .row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}.roomlist{display:grid;gap:8px;margin-top:13px}.room{width:100%;text-align:left;background:#17243a;border:1px solid var(--line);padding:12px;border-radius:12px}.room small{display:block;color:var(--muted);margin-top:4px;font-weight:400}
-    .chat{display:flex;flex-direction:column;min-height:650px}.chathead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;gap:10px}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 2px;min-height:340px}.msg{max-width:82%;background:#1a2941;border:1px solid #2a3a56;padding:10px 13px;border-radius:14px;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#293b70;border-color:#435a9b}.meta{font-size:11px;color:#b4c4df;margin-bottom:5px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}.composer input{flex:1}.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:10px;background:#3a2c1b;color:var(--warn);font-size:12px;line-height:1.5;margin-top:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.section-title button{padding:7px 10px;font-size:12px}.status-error{color:#ff9aa9}
-    @media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.chat{min-height:55vh}.top{margin-bottom:14px}.panel{padding:15px}.status{max-width:145px}.msg{max-width:92%}}
+    button,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line)}.danger{background:#542b3a;border:1px solid #8a435b}.smallbtn{padding:7px 10px;font-size:12px}
+    .wrap{max-width:1160px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:#91a6ff}.status{color:var(--good);font-size:13px;text-align:right}
+    .panel{background:rgba(18,29,48,.95);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}h2{font-size:17px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#0c1728;color:var(--text);outline:none}textarea{resize:vertical;min-height:84px}input:focus,textarea:focus{border-color:var(--accent)}
+    .row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}.account{margin-bottom:16px}.account-actions{margin-top:10px;flex-wrap:wrap}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}.notice{padding:10px 12px;border-radius:10px;background:#3a2c1b;color:var(--warn);font-size:12px;line-height:1.5;margin-top:12px}.hidden{display:none!important}.status-error{color:#ff9aa9}
+    .quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.quick-actions button{display:inline-flex;align-items:center;gap:7px}.count-badge{display:inline-flex;min-width:20px;height:20px;padding:0 5px;align-items:center;justify-content:center;border-radius:999px;background:#ff6d86;color:#fff;font-size:11px}.feature-panel{margin-bottom:16px}.feature-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.feature-tabs{display:flex;gap:7px;flex-wrap:wrap}.feature-tabs button.active{background:#344b80;border:1px solid #758ee4}.feature-content{min-height:160px}.feature-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.feature-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#0f1a2c}.feature-card h3{margin:0 0 10px;font-size:15px}.avatar-row{display:flex;align-items:center;gap:14px}.avatar{width:74px;height:74px;flex:0 0 74px;border-radius:50%;object-fit:cover;border:2px solid #52678d;background:#1d2c45}.avatar-fallback{width:74px;height:74px;flex:0 0 74px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25395b;border:2px solid #52678d;font-size:25px;font-weight:800}.avatar.small{width:38px;height:38px;flex-basis:38px;font-size:14px}.feature-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{display:grid;gap:8px;margin-top:12px}.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);background:#132139;border-radius:12px}.list-main{min-width:0;display:flex;align-items:center;gap:10px}.list-name{font-weight:700;overflow-wrap:anywhere}.list-sub{color:var(--muted);font-size:11px;margin-top:3px}.list-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.notification.unread{border-color:#6d8cff;background:#182949}.notification-text{font-size:13px;line-height:1.5}.notification-time{font-size:11px;color:var(--muted);margin-top:4px}
+    .layout{display:grid;grid-template-columns:310px 1fr;gap:18px}.roomlist{display:grid;gap:8px;margin-top:13px}.room{width:100%;text-align:left;background:#17243a;border:1px solid var(--line);padding:12px;border-radius:12px}.room small{display:block;color:var(--muted);margin-top:4px;font-weight:400}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.section-title button{padding:7px 10px;font-size:12px}
+    .chat{display:flex;flex-direction:column;height:min(78vh,900px);min-height:520px;position:relative}.chat.dragover{outline:2px dashed var(--accent);outline-offset:3px}.chathead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;gap:10px}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 2px;min-height:340px}.msg{max-width:82%;background:#1a2941;border:1px solid #2a3a56;padding:10px 13px;border-radius:14px;align-self:flex-start;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#293b70;border-color:#435a9b}.meta{font-size:11px;color:#b4c4df;margin-bottom:5px}.body{white-space:pre-wrap;overflow-wrap:anywhere}.empty{margin:auto;text-align:center;color:var(--muted);padding:30px}.composer{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px;align-items:center;flex-wrap:wrap}.composer input[type=text]{flex:1;min-width:120px}.composer .message-input{flex:1;min-width:160px}.attach-button{padding:9px 11px;background:var(--panel2);border:1px solid var(--line)}#typingStatus{min-height:20px;color:var(--muted);font-size:13px}#onlineCount{min-height:18px}.userlink{background:none;padding:0;border:0;color:inherit;font-size:inherit;font-weight:inherit;text-decoration:underline}.read-receipt{font-size:10px;color:#b8c6e0;text-align:right;margin-top:4px}.attachment{margin-top:8px}.attachment a{color:#dce6ff;overflow-wrap:anywhere}.attachment-image{display:block;max-width:min(280px,100%);max-height:260px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:#0b1220}.file-note{font-size:11px;color:var(--muted);margin-left:2px}#attachmentSelection{font-size:12px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #profileCard{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 28px));padding:18px;border-radius:18px;background:#14223a;border:1px solid #435a7e;box-shadow:0 25px 80px #000b}#profileBackdrop{position:fixed;inset:0;background:#050a13b8;z-index:29}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.adminrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)}.adminrow button{padding:6px 9px;font-size:12px}
+    @media(max-width:820px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.chat{height:72vh;min-height:440px}.panel{padding:15px}.feature-grid{grid-template-columns:1fr}.msg{max-width:92%}.top{margin-bottom:14px}}
+    @media(max-width:480px){.row.stack-mobile{flex-direction:column;align-items:stretch}.account-actions button{flex:1}.quick-actions button{flex:1;justify-content:center}.chathead{align-items:flex-start}.composer .message-input{min-width:100px}.list-row{align-items:flex-start;flex-direction:column}.list-buttons{justify-content:flex-start}}
   </style>
   <script src="https://js.pusher.com/8.6.0/pusher.min.js" defer></script>
   <script src="/app.js" defer></script>
@@ -23,11 +26,74 @@
 <body>
 <div class="wrap">
   <header class="top"><div class="brand">HOYULCRAZY<span>.</span></div><div class="status" id="connection">● 서버 연결 중...</div></header>
+
+  <section class="panel account">
+    <h2>계정</h2>
+    <div class="row stack-mobile"><input id="accountId" placeholder="아이디 (3~20자)" autocomplete="username"><input id="accountPw" type="password" placeholder="비밀번호 (10자 이상)" autocomplete="current-password"></div>
+    <div class="row account-actions"><button id="signupBtn">회원가입</button><button id="loginBtn" class="secondary">로그인</button><button id="logoutBtn" class="secondary">로그아웃</button><button id="adminLoginBtn" class="secondary">관리자 로그인</button></div>
+    <p class="hint" id="accountStatus">로그인이 필요합니다.</p>
+    <div id="adminPanel" class="hidden"><h2>관리자 대시보드</h2><div id="adminContent" class="hint">관리자 정보를 불러오는 중...</div></div>
+  </section>
+
+  <nav id="quickActions" class="quick-actions hidden" aria-label="개인 메뉴">
+    <button id="profilePageBtn" class="secondary">👤 내 프로필</button>
+    <button id="friendsPageBtn" class="secondary">👥 친구</button>
+    <button id="notificationsPageBtn" class="secondary">🔔 알림 <span id="notificationBadge" class="count-badge hidden">0</span></button>
+  </nav>
+
+  <section id="featurePanel" class="panel feature-panel hidden">
+    <div class="feature-head">
+      <div class="feature-tabs">
+        <button class="secondary" data-page="profile">내 프로필</button>
+        <button class="secondary" data-page="friends">친구</button>
+        <button class="secondary" data-page="notifications">알림</button>
+      </div>
+      <button id="featureClose" class="secondary smallbtn">닫기</button>
+    </div>
+
+    <div id="profilePage" class="feature-content hidden">
+      <div class="feature-grid">
+        <section class="feature-card">
+          <h3>프로필 사진</h3>
+          <div class="avatar-row"><img id="myAvatarPreview" class="avatar hidden" alt="내 프로필 사진"><div id="myAvatarFallback" class="avatar-fallback">?</div><div><div id="myProfileUsername" class="list-name">로그인 필요</div><div class="hint">JPG · PNG · WEBP / 최대 2MB</div><input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"><button id="chooseAvatarBtn" class="secondary smallbtn" style="margin-top:7px">사진 선택</button></div></div>
+          <p class="hint" id="avatarSelection">선택한 사진 없음</p>
+        </section>
+        <section class="feature-card">
+          <h3>자기소개 · 말풍선</h3>
+          <label for="profileBioInput">자기소개 (120자 이하)</label><textarea id="profileBioInput" maxlength="120" placeholder="나를 간단히 소개해 보세요."></textarea>
+          <label for="profileColorInput">내 메시지 말풍선 색상</label><div class="row"><input id="profileColorInput" type="color" value="#293b70" style="width:68px;height:42px;padding:4px"><span class="hint">채팅에서 내가 보낸 메시지에 적용됩니다.</span></div>
+          <div class="feature-actions"><button id="saveProfileBtn">프로필 저장</button></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="friendsPage" class="feature-content hidden">
+      <section class="feature-card">
+        <h3>친구 검색</h3>
+        <div class="row stack-mobile"><input id="friendSearchId" placeholder="친구 아이디 입력"><button id="friendSearchBtn">검색</button></div>
+        <p class="hint">아이디를 검색한 뒤 프로필에서 친구 요청을 보낼 수 있어요.</p>
+      </section>
+      <section class="feature-card" style="margin-top:14px">
+        <div class="section-title"><h3 style="margin:0">친구 및 요청</h3><button id="friendRefresh" class="secondary smallbtn">새로고침</button></div>
+        <div id="friendList" class="list"><div class="hint">친구 목록을 불러오세요.</div></div>
+      </section>
+    </div>
+
+    <div id="notificationsPage" class="feature-content hidden">
+      <section class="feature-card">
+        <div class="section-title"><h3 style="margin:0">알림 설정</h3><button id="enableBrowserNotificationsBtn" class="secondary smallbtn">브라우저 알림 켜기</button></div>
+        <p id="browserNotificationStatus" class="hint">브라우저 알림은 허용한 경우에만 표시됩니다. 사이트 내 알림은 별도로 확인할 수 있어요.</p>
+      </section>
+      <section class="feature-card" style="margin-top:14px">
+        <div class="section-title"><h3 style="margin:0">받은 알림</h3><button id="markAllNotificationsBtn" class="secondary smallbtn">모두 읽음</button></div>
+        <div id="notificationList" class="list"><div class="hint">알림이 없습니다.</div></div>
+      </section>
+    </div>
+  </section>
+
   <main class="layout">
     <aside class="panel">
-      <h2>내 프로필</h2>
-      <label for="nickname">닉네임</label><input id="nickname" maxlength="20" placeholder="닉네임 입력">
-      <div style="height:20px"></div><h2>채팅방 만들기</h2>
+      <h2>채팅방 만들기</h2>
       <label for="newRoom">방 이름</label><input id="newRoom" maxlength="30" placeholder="예: 우리 반 친구들">
       <label for="newPass">비밀번호 <span style="color:#71839f">(공개방은 비워두기)</span></label><input id="newPass" maxlength="50" type="password" placeholder="비워두면 공개방">
       <button id="createBtn" style="width:100%;margin-top:12px">＋ 방 만들기</button>
@@ -37,13 +103,24 @@
       <div id="roomList" class="roomlist"><div class="hint">채팅방을 불러오는 중...</div></div>
       <div class="hint">🌐 공개방 · 🔒 비밀번호 방</div>
     </aside>
+
     <section class="panel chat">
       <div class="chathead"><div><strong id="roomTitle">채팅방을 선택하세요</strong><br><small id="roomSub">왼쪽에서 방을 만들거나 선택하세요.</small></div><button id="leaveBtn" class="secondary hidden">나가기</button></div>
       <div id="messages" class="messages"><div class="empty">💬<br><br>HOYULCRAZY에서 친구들과 대화해 보세요!</div></div>
-      <form id="sendForm" class="composer"><input id="messageInput" maxlength="1000" autocomplete="off" placeholder="메시지를 입력하세요..." disabled><button id="sendBtn" disabled>전송</button></form>
+      <button id="jumpLatestBtn" class="jump-latest hidden" type="button" aria-live="polite">새 메시지 · 최신으로 ↓</button>
+      <div id="onlineCount" class="hint"></div><div class="hint">파일을 첨부 버튼으로 고르거나 채팅창에 끌어다 놓을 수 있어요.</div><div id="typingStatus" aria-live="polite"></div>
+      <form id="sendForm" class="composer"><button id="attachBtn" class="attach-button" type="button" disabled>📎 첨부</button><input id="fileInput" class="hidden" type="file" accept="image/jpeg,image/png,image/gif,image/webp,.pdf,.txt,.csv,.zip,.docx,.xlsx,.pptx"><span id="attachmentSelection" class="file-note">이미지·파일 최대 4MB</span><input id="messageInput" class="message-input" type="text" maxlength="1000" autocomplete="off" placeholder="메시지를 입력하세요..." disabled><button id="sendBtn" disabled>전송</button></form>
     </section>
   </main>
   <p class="hint" style="text-align:center">HOYULCRAZY Chat · 공개 웹사이트에서는 개인정보를 공유하지 마세요.</p>
 </div>
+
+<div id="profileBackdrop" class="hidden"></div>
+<section id="profileCard" class="hidden" role="dialog" aria-modal="true" aria-labelledby="profileName">
+  <div class="avatar-row"><img id="otherAvatarPreview" class="avatar hidden" alt="프로필 사진"><div id="otherAvatarFallback" class="avatar-fallback">?</div><div><strong id="profileName"></strong><div class="hint">HOYULCRAZY 회원</div></div></div>
+  <p id="profileBio" style="white-space:pre-wrap;line-height:1.6"></p>
+  <div class="profile-actions"><button id="profileAdd">친구 요청</button><button id="profileChat" class="hidden">💬 1:1 대화</button><button id="profileInvite" class="secondary">🎮 게임 초대</button><button id="profileClose" class="secondary">닫기</button></div>
+  <p class="hint">게임 초대는 수락·거절 알림까지 지원합니다. 실제 게임 실행 기능은 별도 업데이트가 필요합니다.</p>
+</section>
 </body>
 </html>
